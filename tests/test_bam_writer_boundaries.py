@@ -49,7 +49,8 @@ def test_records_stay_in_one_block(sizes):
     assert boundaries <= record_boundaries
 
 
-@pytest.mark.parametrize('data', [random_bytes(65536), b'A' * 65537])
+@pytest.mark.parametrize('data', [random_bytes(65536), b'A' * 65537],
+                         ids=['incompressible', 'over-uncompressed-limit'])
 def test_unrepresentable_record_rejected_without_mutating_output(data):
     handle, out = writer()
     handle.write(b'previous')
