@@ -1256,14 +1256,21 @@ class BamWriter(bgzf.BgzfWriter):
     def write(self, data):
         data = bgzf._as_bytes(data)
         if len(data) > bgzf._bgzf_max_uncompressed:
-            block = io.BytesIO()
-            encoder = bgzf.BgzfWriter(block, compresslevel=self.compresslevel)
-            if len(data) > 65536:
-                raise ValueError("BAM record exceeds the single-block uncompressed limit")
-            encoder._write_block(data)
+            encoded = None
+            if len(data) <= 65536:
+                block = io.BytesIO()
+                encoder = bgzf.BgzfWriter(block, compresslevel=self.compresslevel)
+                try:
+                    encoder._write_block(data)
+                    encoded = block.getvalue()
+                except ValueError:
+                    pass
             if self._buffer:
                 self.flush()
-            self._handle.write(block.getvalue())
+            if encoded is not None:
+                self._handle.write(encoded)
+            else:
+                super(BamWriter, self).write(data)
             return
         if len(data) + len(self._buffer) > bgzf._bgzf_max_uncompressed:
             self.flush()
