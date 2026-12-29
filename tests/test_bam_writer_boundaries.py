@@ -49,7 +49,7 @@ def test_records_stay_in_one_block(sizes):
     assert boundaries <= record_boundaries
 
 
-@pytest.mark.parametrize('size', [65281, 65500, 65536, 65537, 70000, 196608])
+@pytest.mark.parametrize('size', [65280, 65281, 65500, 65536, 65537, 70000, 196608])
 @pytest.mark.parametrize('level', [0, 6])
 def test_oversized_writes_preserve_data_and_offsets(size, level):
     handle, out = writer()
