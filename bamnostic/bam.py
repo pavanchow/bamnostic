@@ -1275,3 +1275,5 @@ class BamWriter(bgzf.BgzfWriter):
         if len(data) + len(self._buffer) > bgzf._bgzf_max_uncompressed:
             self.flush()
         self._buffer += data
+        if len(self._buffer) == bgzf._bgzf_max_uncompressed:
+            self.flush()
