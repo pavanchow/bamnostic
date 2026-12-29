@@ -49,15 +49,25 @@ def test_records_stay_in_one_block(sizes):
     assert boundaries <= record_boundaries
 
 
-@pytest.mark.parametrize('data', [random_bytes(65536), b'A' * 65537],
-                         ids=['incompressible', 'over-uncompressed-limit'])
-def test_unrepresentable_record_rejected_without_mutating_output(data):
+@pytest.mark.parametrize('size', [65281, 65500, 65536, 65537, 70000, 196608])
+@pytest.mark.parametrize('level', [0, 6])
+def test_oversized_writes_preserve_data_and_offsets(size, level):
     handle, out = writer()
+    handle.compresslevel = level
     handle.write(b'previous')
-    before = handle.tell()
-    with pytest.raises(ValueError):
-        handle.write(data)
-    assert handle.tell() == before
+    handle.flush()
+    start = handle.tell()
+    data = random_bytes(size)
+    handle.write(data)
+    end = handle.tell()
     handle.write(b'next')
     handle.flush()
-    assert b''.join(blocks(out)) == b'previousnext'
+    decoded = blocks(out)
+    assert decoded[0] == b'previous'
+    assert b''.join(decoded) == b'previous' + data + b'next'
+    from bamnostic.bgzf import BgzfReader
+    reader = BgzfReader(io.BytesIO(out.getvalue()))
+    reader.seek(start)
+    assert reader.read(size) == data
+    reader.seek(end)
+    assert reader.read(4) == b'next'
