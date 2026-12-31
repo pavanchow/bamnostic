@@ -25,5 +25,6 @@ jobs:
       - name: Probe optional Windows wheel availability
         if: runner.os == 'Windows'
         continue-on-error: true
-        run: python -m pip download --only-binary=:all: --no-deps pysam --dest pysam-wheel-probe
+        run: |
+          python -m pip download --only-binary=:all: --no-deps pysam --dest pysam-wheel-probe
       - run: python -m pytest -v -rs --run-exhaustive
